@@ -92,7 +92,7 @@ train driving gratitude.
   `gratitude_decay`, `ident_gain`, `fear_suppress`, `threat_initial`,
   `threat_decay`, `threat_floor`); every one is non-negative or construction
   fails. These are the model's declared assumption, typed in
-  `manuscript/config.yaml` under `experiment.hostage.dynamics` and read by
+  `docs/manuscript/config.yaml` under `experiment.hostage.dynamics` and read by
   `manuscript_variables.hostage_params()`.
 - `KindnessEvent` — a validated `(day, magnitude)` small-kindness act;
   `DEFAULT_KINDNESS_EVENTS` and `DEFAULT_INITIAL_STATE` are the canonical
@@ -110,7 +110,7 @@ train driving gratitude.
   value, and influence ratio, with `as_dict()` for the JSON summary.
 
 This module is phenomenological decision support, not a clinical instrument;
-`manuscript/07_scope_and_related_work.md` states that limit.
+`docs/manuscript/07_scope_and_related_work.md` states that limit.
 
 ### `power_grid.py` — DC power flow and cascading blackout
 
@@ -226,7 +226,7 @@ mission epoch, so no clock value ever reaches a result.
 ## Manuscript and figures
 
 `manuscript_variables.py` exposes `load_manuscript_config()` and
-`generate_variables()`, which reads `manuscript/config.yaml` and *runs the
+`generate_variables()`, which reads `docs/manuscript/config.yaml` and *runs the
 domain models* to compute every `{{TOKEN}}`. Its stable identity and mission
 constants are `MISSION_CODENAME` (``ELEKTRA``) and `MISSION_FILM`
 (``The World Is Not Enough (1999)``):
@@ -239,7 +239,7 @@ constants are `MISSION_CODENAME` (``ELEKTRA``) and `MISSION_FILM`
   the config file; pinned in `DERIVED_DATASET_TOKENS`. `_config_tokens()`
   merges the two, and §5 of the manuscript labels each row with which it is.
 - `build_mission_scenario()` → the **single source of truth** for every
-  tunable mission input. It reads `manuscript/config.yaml` and returns a
+  tunable mission input. It reads `docs/manuscript/config.yaml` and returns a
   `MissionScenario` dataclass (seed, tamper events/probability, submarine
   grid/step/sensors, hostage horizon/dt/params/events/initial state, grid
   outage/overload factor, negotiation params, fusion config). Both
@@ -294,7 +294,7 @@ additionally persists a provenance record through
 
 ## Data flow (reproducibility)
 
-`manuscript/config.yaml` (experiment block) → domain models → measured
+`docs/manuscript/config.yaml` (experiment block) → domain models → measured
 `RESULT_*` values → `manuscript_variables.py` → `{{TOKEN}}`s →
 `output/manuscript/*.md` + `output/data/manuscript_variables.json`. Figures
 derive from the same models. `output/` is git-ignored, so a full regeneration

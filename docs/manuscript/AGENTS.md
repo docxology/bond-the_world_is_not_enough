@@ -1,4 +1,4 @@
-# manuscript/ — agent rules
+# docs/manuscript/ — agent rules
 
 Repository-wide rules live in `../docs/agent_instructions.md` and `../AGENTS.md`.
 

@@ -69,7 +69,7 @@ def _live_count(metric: str) -> int:
         return len(MV.generate_variables())
     if metric == "Manuscript sections":
         # 99_references.md already matches the NN_* glob, so no extra term.
-        return len(list((ROOT / "manuscript").glob("[0-9][0-9]_*.md")))
+        return len(list((ROOT / "docs/manuscript").glob("[0-9][0-9]_*.md")))
     raise KeyError(f"no live derivation for COUNTS metric {metric!r}")
 
 

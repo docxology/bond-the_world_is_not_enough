@@ -17,8 +17,8 @@ import yaml
 from the_world_is_not_enough import manuscript_variables as MV
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG = ROOT / "manuscript" / "config.yaml"
-MANUSCRIPT = ROOT / "manuscript"
+CONFIG = ROOT / "docs/manuscript" / "config.yaml"
+MANUSCRIPT = ROOT / "docs/manuscript"
 
 
 class TestLoadConfig:
