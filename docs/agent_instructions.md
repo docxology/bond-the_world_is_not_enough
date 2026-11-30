@@ -67,7 +67,7 @@ measured results plus `steps_completed`. Adding a ninth pillar means a ninth
 ### 4. Metrics are tokens
 
 Any number that appears in the manuscript must come from
-`manuscript_variables.py`, which reads `manuscript/config.yaml` and *runs the
+`manuscript_variables.py`, which reads `docs/manuscript/config.yaml` and *runs the
 models*. Never hand-author a metric in prose — not in the manuscript, not in
 `README.md`, not in these docs.
 

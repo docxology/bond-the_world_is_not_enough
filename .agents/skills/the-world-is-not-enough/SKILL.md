@@ -59,7 +59,7 @@ the protocol surface is stable.
 - Metrics are tokens — never hand-author numbers in prose.
 - Keep `Provenance.wall_time_s = 0.0`; persist with `bond_utilities.mission_io`.
 - Sonar params must avoid saturation (ranges/absorption tuned so the risk field
-  is not all ~1); see the absorption/threshold values in `manuscript/config.yaml`.
+  is not all ~1); see the absorption/threshold values in `docs/manuscript/config.yaml`.
 - No literal `{{PLACEHOLDER}}` in numbered manuscript sections (cross-ref gate).
 
 See the package `README.md`, `AGENTS.md`, and `docs/` for full details.

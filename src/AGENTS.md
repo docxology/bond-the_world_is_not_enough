@@ -14,5 +14,5 @@ and the root [`../AGENTS.md`](../AGENTS.md). Directory-specific guidance:
   never hand-author metrics in prose.
 - **`figures.py`** must stay headless (`Agg`) and deterministic.
 
-When adding a module, preserve the layer contract (see `../manuscript/layer_contract.yaml`)
+When adding a module, preserve the layer contract (see `../docs/manuscript/layer_contract.yaml`)
 and the coverage gate (`uv run pytest tests/ --cov=src --cov-fail-under=90`).
