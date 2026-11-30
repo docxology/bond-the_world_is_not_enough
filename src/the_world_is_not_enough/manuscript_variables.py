@@ -56,7 +56,7 @@ __all__ = [
 ]
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "manuscript" / "config.yaml"
+DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "docs/manuscript" / "config.yaml"
 
 #: Physical unit of every ``RESULT_*`` token, declared once so prose, ledger
 #: and tests cannot disagree about what a number means. The distinction that
@@ -897,7 +897,7 @@ def resolve_manuscript_tree(
     manuscript_dir = (
         Path(manuscript_dir)
         if manuscript_dir is not None
-        else PACKAGE_ROOT / "manuscript"
+        else PACKAGE_ROOT / "docs/manuscript"
     )
     output_dir = (
         Path(output_dir)

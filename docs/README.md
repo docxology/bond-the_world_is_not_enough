@@ -11,7 +11,7 @@ syndrome-driven patience, and Kalman tracking of the hijacked submarine.
 This directory holds the *explanatory* documentation. The package root holds
 the operational entry points (`../README.md` for setup and usage,
 `../AGENTS.md` for the hard rules, `../TODO.md` for remaining work), and
-`../manuscript/` holds the paper itself.
+`manuscript/` holds the paper itself.
 
 ## What is here
 
@@ -32,13 +32,13 @@ the operational entry points (`../README.md` for setup and usage,
    `src/the_world_is_not_enough/` actually computes.
 3. `testing_philosophy.md` — how to add a test that binds truth rather than
    shape.
-4. `../manuscript/README.md` — the token protocol and the section map.
+4. `manuscript/README.md` — the token protocol and the section map.
 
 ## The numbers rule
 
 No measured value is written by hand — not in the manuscript, and not here.
 Metrics live in code (`src/the_world_is_not_enough/manuscript_variables.py`)
-and in `manuscript/config.yaml`; prose in this directory describes the *gate*
+and in `docs/manuscript/config.yaml`; prose in this directory describes the *gate*
 that produces a number and points at the artifact path, rather than quoting a
 figure that will silently go stale. The one exception is
 `_generated/COUNTS.md`, which exists to carry measured counts and is
