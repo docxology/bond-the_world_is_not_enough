@@ -36,5 +36,5 @@ pillars:
     expected_figures: ["sensor_fusion_track.png"]
 
 expected_tables:
-  - "config token table (manuscript/05_experimental_setup.md)"
-  - "artifact inventory (manuscript/06_reproducibility.md)"
+  - "config token table (docs/manuscript/05_experimental_setup.md)"
+  - "artifact inventory (docs/manuscript/06_reproducibility.md)"

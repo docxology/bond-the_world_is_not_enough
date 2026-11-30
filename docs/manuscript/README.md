@@ -1,4 +1,4 @@
-# manuscript/ — the_world_is_not_enough (ELEKTRA)
+# docs/manuscript/ — the_world_is_not_enough (ELEKTRA)
 
 Token-hydrated manuscript. `config.yaml` carries the paper identity and the
 deterministic experiment block; every numeric value is injected as a

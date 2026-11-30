@@ -25,7 +25,7 @@ bond root files, or the template repo.
 | --- | --- |
 | `pipeline_security.py`, `sub_defense.py`, `hostage_psychology.py`, `power_grid.py`, `negotiation_tactics.py`, `sensor_fusion.py` (in `src/the_world_is_not_enough/`) | Pure domain core — stdlib + numpy/matplotlib only; **no** `bond_api` import; deterministic |
 | `src/the_world_is_not_enough/mission.py` | Thin adapter — imports `bond_api.protocol` + `bond_api.registry`; returns protocol dataclasses; `Provenance.wall_time_s = 0.0`; registers gadgets |
-| `src/the_world_is_not_enough/figures.py`, `manuscript_variables.py` | Deterministic figures + token hydration from `manuscript/config.yaml` + measured outputs |
+| `src/the_world_is_not_enough/figures.py`, `manuscript_variables.py` | Deterministic figures + token hydration from `docs/manuscript/config.yaml` + measured outputs |
 | `scripts/` | Thin orchestrators — may import `bond_api`, `bond_utilities`, and the package; business logic stays in `src/` |
 
 ## Hard rules
@@ -55,7 +55,7 @@ bond root files, or the template repo.
   `uv run ruff format --check src/ scripts/ tests/`, `uv run mypy src/ scripts/`.
 - **Metrics are tokens.** Never hand-author numbers in prose; they flow through
   `src/the_world_is_not_enough/manuscript_variables.py` from
-  `manuscript/config.yaml` plus measured model outputs.
+  `docs/manuscript/config.yaml` plus measured model outputs.
 - **Lineage.** No leftover `template[_]code_project` strings (aim zero); any
   verification-check greps use bracket-split patterns so docs cannot trip
   their own gate.
@@ -117,5 +117,5 @@ from a real run, never hand-edited.
 - `docs/testing_philosophy.md` — zero-mock doctrine and what a real assertion
   looks like here
 - `docs/_generated/COUNTS.md` — measured counts
-- `manuscript/config.yaml` — the deterministic experiment block
+- `docs/manuscript/config.yaml` — the deterministic experiment block
 - `TODO.md` — remaining work

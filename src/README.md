@@ -13,7 +13,7 @@ The domain core and protocol adapter, organized in dependency order.
 | `negotiation_tactics.py` | pure core | Rubinstein alternating-offer equilibrium, syndrome-driven captor patience, deterministic concession settlement |
 | `sensor_fusion.py` | pure core | Constant-velocity linear Kalman filter for tracking the hijacked submarine |
 | `figures.py` | manuscript | Four deterministic concept figures (headless `Agg`) |
-| `manuscript_variables.py` | manuscript | `{{TOKEN}}` hydration from `manuscript/config.yaml` + measured outputs |
+| `manuscript_variables.py` | manuscript | `{{TOKEN}}` hydration from `docs/manuscript/config.yaml` + measured outputs |
 | `mission.py` | protocol adapter | `ELEKTRA` `MissionProvider` (frozen `bond_api`), `GADGETS` registration |
 
 ## Import rules
