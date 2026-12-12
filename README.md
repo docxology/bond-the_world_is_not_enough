@@ -187,6 +187,10 @@ zero skips. The achieved figure and live test count are recorded in
 real run — this README deliberately does not quote a percentage that would go
 stale.
 
+## Documentation
+
+Start with [`docs/README.md`](docs/README.md) for the documentation index.
+
 ## The BOND suite
 
 This is a film package in the local-only PROJECT BOND suite; the other film

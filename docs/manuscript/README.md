@@ -43,3 +43,6 @@ Hydrate resolved copies:
 ```bash
 uv run python scripts/z_generate_manuscript_variables.py
 ```
+
+The resolved sections land in `output/manuscript/` — that copy is generated
+output, not maintained source; edit the numbered sections here.
