@@ -32,6 +32,7 @@ import numpy as np
 
 from the_world_is_not_enough import (
     hostage_psychology,
+    manuscript_variables,
     pipeline_security,
     sensor_fusion,
     sub_defense,
@@ -233,50 +234,47 @@ def figure_sensor_fusion_track(
 
 def generate_all_figures(
     output_dir: str | os.PathLike[str] = "output/figures",
+    scenario: manuscript_variables.MissionScenario | None = None,
 ) -> dict[str, Path]:
-    """Generate all concept figures and return their absolute paths."""
+    """Generate all concept figures and return their absolute paths.
+
+    Every tunable input comes from the shared fail-closed scenario
+    :func:`manuscript_variables.build_mission_scenario` by default, so editing
+    ``docs/manuscript/config.yaml`` moves the mission, the manuscript, and
+    these figures together.
+    """
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
+    if scenario is None:
+        scenario = manuscript_variables.build_mission_scenario()
 
     network = pipeline_security.default_pipeline()
     analysis = pipeline_security.analyze_choke_points(network)
     fig1 = figure_pipeline_network(network, analysis, out / "pipeline_network.png")
 
-    sensors = (
-        sub_defense.Sensor(
-            x=8,
-            y=3,
-            source_level=125.0,
-            noise_level=78.0,
-            absorption_db_per_km=0.5,
-            detection_threshold_db=15.0,
-        ),
-        sub_defense.Sensor(
-            x=3,
-            y=9,
-            source_level=125.0,
-            noise_level=78.0,
-            absorption_db_per_km=0.5,
-            detection_threshold_db=15.0,
-        ),
-        sub_defense.Sensor(
-            x=12,
-            y=12,
-            source_level=125.0,
-            noise_level=78.0,
-            absorption_db_per_km=0.5,
-            detection_threshold_db=15.0,
-        ),
+    risk = sub_defense.build_risk_map(
+        scenario.submarine_grid,
+        scenario.submarine_sensors,
+        scenario.submarine_step_m,
     )
-    risk = sub_defense.build_risk_map(16, sensors, 3000.0)
     fig2 = figure_submarine_detection(
-        risk, (1, 1), (14, 14), out / "submarine_detection.png"
+        risk,
+        scenario.submarine_start,
+        scenario.submarine_goal,
+        out / "submarine_detection.png",
     )
 
-    dynamics = hostage_psychology.integrate_dynamics()
+    dynamics = hostage_psychology.integrate_dynamics(
+        days=scenario.hostage_days,
+        dt=scenario.hostage_dt,
+        onset_threshold=scenario.hostage_onset,
+        params=scenario.hostage_params,
+        events=scenario.hostage_events,
+        initial_state=scenario.hostage_initial,
+    )
     fig3 = figure_hostage_dynamics(dynamics, out / "hostage_dynamics.png")
 
-    tracking = sensor_fusion.TrackConfig(seed=1999)
+    tracking = scenario.fusion_config
     truth, measurements = sensor_fusion.generate_track(tracking)
     filter_model = sensor_fusion.KalmanFilter(tracking, measurements[0])
     filtered = filter_model.run(measurements)

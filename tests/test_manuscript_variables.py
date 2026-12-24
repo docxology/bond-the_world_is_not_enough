@@ -688,6 +688,61 @@ class TestSetupTableSourceColumn:
             assert after[token] == before[token]
 
 
+class TestHydrationFailsClosed:
+    """Hydration must not fall back to defaults when an experiment key is gone.
+
+    ``build_mission_scenario()`` was already fail-closed, but the manuscript
+    path re-read the config with ``.get(key, default)`` and published different
+    numbers than the mission executed. Both paths now share one scenario.
+    """
+
+    @staticmethod
+    def _key_paths(node: Any, prefix: list[Any]) -> list[list[Any]]:
+        paths: list[list[Any]] = []
+        if isinstance(node, dict):
+            for key, value in node.items():
+                path = prefix + [key]
+                paths.append(path)
+                paths.extend(TestHydrationFailsClosed._key_paths(value, path))
+        elif isinstance(node, list):
+            for index, value in enumerate(node):
+                paths.extend(
+                    TestHydrationFailsClosed._key_paths(value, prefix + [index])
+                )
+        return paths
+
+    def test_every_experiment_key_fails_closed(self, tmp_path: Path) -> None:
+        config = MV.load_manuscript_config()
+        paths = self._key_paths(config["experiment"], ["experiment"])
+        seen: set[tuple[Any, ...]] = set()
+        for path in paths:
+            canonical = tuple(part for part in path if not isinstance(part, int))
+            if canonical in seen:
+                continue
+            seen.add(canonical)
+            broken = MV.load_manuscript_config()
+            target: Any = broken
+            for key in path[:-1]:
+                target = target[key]
+            del target[path[-1]]
+            edited = tmp_path / "missing.yaml"
+            edited.write_text(yaml.safe_dump(broken), encoding="utf-8")
+            with pytest.raises(KeyError):
+                MV.generate_variables(config_path=edited)
+
+    def test_result_runner_consumes_the_fail_closed_scenario(self) -> None:
+        config = MV.load_manuscript_config()
+        del config["experiment"]["submarine"]["grid_size"]
+        with pytest.raises(KeyError, match="grid_size"):
+            MV._run_domain_tokens(config)
+
+    def test_declared_config_tokens_consume_the_fail_closed_scenario(self) -> None:
+        config = MV.load_manuscript_config()
+        del config["experiment"]["submarine"]["grid_size"]
+        with pytest.raises(KeyError, match="grid_size"):
+            MV._declared_config_tokens(config)
+
+
 class TestExampleConfigIsInSync:
     def test_example_matches_the_live_config_below_its_header(self) -> None:
         live = (MANUSCRIPT / "config.yaml").read_text(encoding="utf-8")

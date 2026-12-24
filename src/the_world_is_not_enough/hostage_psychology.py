@@ -247,7 +247,6 @@ def integrate_dynamics(
         raise ValueError("initial_state must be three fractions in [0, 1]")
     params = params or DynamicsParams()
 
-    t = 0.0
     state: tuple[float, float, float] = (
         float(initial_state[0]),
         float(initial_state[1]),
@@ -262,8 +261,13 @@ def integrate_dynamics(
     peak = -1.0
     peak_day = 0.0
 
-    steps = round(days / dt)
-    for _ in range(steps):
+    # An explicit endpoint grid: full ``dt`` steps, then a final capped step
+    # that lands the series exactly on the requested horizon.
+    n_steps = math.ceil(days / dt)
+    grid = [i * dt for i in range(n_steps)]
+    grid.append(days)
+
+    for index, t in enumerate(grid):
         day_list.append(t)
         fear_list.append(state[0])
         grat_list.append(state[1])
@@ -275,16 +279,12 @@ def integrate_dynamics(
         if synd > peak:
             peak = synd
             peak_day = t
-        threat = threat_schedule(params, t)
-        kindness = _kindness_input(events, t)
-        state = rk4_step(state, params, threat, kindness, dt)
-        t += dt
-    # final point
-    day_list.append(t)
-    fear_list.append(state[0])
-    grat_list.append(state[1])
-    ident_list.append(state[2])
-    synd_list.append(syndrome_index(state))
+        if index + 1 < len(grid):
+            step = grid[index + 1] - t
+            threat = threat_schedule(params, t)
+            kindness = _kindness_input(events, t)
+            state = rk4_step(state, params, threat, kindness, step)
+
     final = syndrome_index(state)
 
     denom = state[0] + state[1] + state[2] + 1e-9
