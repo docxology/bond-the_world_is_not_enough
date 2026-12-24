@@ -450,84 +450,64 @@ def build_mission_scenario(
 
 
 def _run_domain_tokens(config: dict[str, Any]) -> dict[str, str]:
-    """Measure the six pillar models and format their result tokens."""
-    experiment = config.get("experiment", {}) or {}
-    if not isinstance(experiment, dict):
-        raise TypeError("manuscript config 'experiment' section must be a mapping")
-    seed = int(experiment.get("seed", 1999))
+    """Measure the six pillar models and format their result tokens.
+
+    Consumes the same fail-closed :class:`MissionScenario` as :mod:`mission`,
+    so a deleted or renamed config key raises here exactly as it does there
+    instead of silently falling back to a hardcoded default.
+    """
+    scenario = build_mission_scenario(config)
 
     # --- pipeline pillar ---
     network = pipeline_security.default_pipeline()
     analysis = cast("dict[str, Any]", pipeline_security.analyze_choke_points(network))
-    pipeline_cfg = experiment.get("pipeline", {}) or {}
-    tamper_events = int(pipeline_cfg.get("tamper_events", 40))
-    detect_prob = float(pipeline_cfg.get("detection_probability", 0.85))
     tamper = cast(
         "dict[str, Any]",
-        pipeline_security.simulate_tamper(network, tamper_events, seed, detect_prob),
+        pipeline_security.simulate_tamper(
+            network,
+            scenario.tamper_events,
+            scenario.seed,
+            scenario.detection_probability,
+        ),
     )
     choke_points = cast("tuple[str, ...]", analysis["choke_points"])
     top_choke = choke_points[0] if choke_points else "none"
 
     # --- submarine pillar ---
-    submarine_cfg = experiment.get("submarine", {}) or {}
-    grid_size = int(submarine_cfg.get("grid_size", 16))
-    step_m = float(submarine_cfg.get("step_m", 1000.0))
-    raw_start = cast("list[int]", submarine_cfg.get("start", [1, 1]))
-    raw_goal = cast("list[int]", submarine_cfg.get("goal", [14, 14]))
-    start = (raw_start[0], raw_start[1])
-    goal = (raw_goal[0], raw_goal[1])
-    raw_sensors = cast("list[dict[str, Any]]", submarine_cfg.get("sensors", []))
-    sensors = tuple(
-        sub_defense.Sensor(
-            x=int(s["x"]),
-            y=int(s["y"]),
-            source_level=float(s.get("source_level", 150.0)),
-            noise_level=float(s.get("noise_level", 65.0)),
-            absorption_db_per_km=float(s.get("absorption_db_per_km", 0.05)),
-            detection_threshold_db=float(s.get("detection_threshold_db", 10.0)),
-        )
-        for s in raw_sensors
+    risk = sub_defense.build_risk_map(
+        scenario.submarine_grid,
+        scenario.submarine_sensors,
+        scenario.submarine_step_m,
     )
-    risk = sub_defense.build_risk_map(grid_size, sensors, step_m)
     evasion = cast(
         "dict[str, Any]",
         sub_defense.evasion_analysis(
             risk,
-            start=start,
-            goal=goal,
+            start=scenario.submarine_start,
+            goal=scenario.submarine_goal,
         ),
     )
 
     # --- hostage pillar ---
-    hostage_cfg = experiment.get("hostage", {}) or {}
     dynamics = hostage_psychology.integrate_dynamics(
-        days=float(hostage_cfg.get("days", 30.0)),
-        dt=float(hostage_cfg.get("dt", 0.25)),
-        onset_threshold=float(hostage_cfg.get("onset_threshold", 0.5)),
-        params=hostage_params(hostage_cfg),
-        events=kindness_events(hostage_cfg),
-        initial_state=hostage_initial_state(hostage_cfg),
+        days=scenario.hostage_days,
+        dt=scenario.hostage_dt,
+        onset_threshold=scenario.hostage_onset,
+        params=scenario.hostage_params,
+        events=scenario.hostage_events,
+        initial_state=scenario.hostage_initial,
     )
 
     # --- power-grid pillar (cascading blackout) ---
-    power_cfg = experiment.get("power_grid", {}) or {}
     grid = power_grid.default_power_grid()
-    outage = str(power_cfg.get("initial_outage", "3->5"))
-    overload_factor = float(power_cfg.get("overload_factor", 1.0))
-    blackout = power_grid.cascade_failure(grid, outage, overload_factor=overload_factor)
+    blackout = power_grid.cascade_failure(
+        grid,
+        scenario.grid_outage,
+        overload_factor=scenario.grid_overload_factor,
+    )
 
     # --- negotiation pillar (hostage syndrome drives the captor's patience) ---
-    neg_cfg = experiment.get("negotiation", {}) or {}
-    negotiation = negotiation_tactics.NegotiationParams(
-        deadline_days=float(neg_cfg.get("deadline_days", 10.0)),
-        negotiator_discount=float(neg_cfg.get("negotiator_discount", 0.90)),
-        concession_rate=float(neg_cfg.get("concession_rate", 0.08)),
-        captor_discount_base=float(neg_cfg.get("captor_discount_base", 0.55)),
-        captor_discount_gain=float(neg_cfg.get("captor_discount_gain", 0.45)),
-        initial_demand=float(neg_cfg.get("initial_demand", 0.95)),
-        initial_offer=float(neg_cfg.get("initial_offer", 0.05)),
-    )
+    negotiation = scenario.negotiation_params
     settlement = cast(
         "dict[str, Any]",
         negotiation_tactics.settlement_analysis(
@@ -544,17 +524,9 @@ def _run_domain_tokens(config: dict[str, Any]) -> dict[str, str]:
     leverage = (captor_share - baseline) / baseline if baseline > 0 else 0.0
 
     # --- sensor-fusion pillar (Kalman track of the hijacked submarine) ---
-    fusion_cfg = experiment.get("fusion", {}) or {}
-    tracking = sensor_fusion.TrackConfig(
-        dt=float(fusion_cfg.get("dt", 1.0)),
-        steps=int(fusion_cfg.get("steps", 20)),
-        process_noise=float(fusion_cfg.get("process_noise", 0.1)),
-        measurement_noise=float(fusion_cfg.get("measurement_noise", 2.0)),
-        seed=int(fusion_cfg.get("seed", seed)),
-    )
-    fusion = sensor_fusion.run_tracking(tracking)
+    fusion = sensor_fusion.run_tracking(scenario.fusion_config)
 
-    sensor_count = len(sensors)
+    sensor_count = len(scenario.submarine_sensors)
     return {
         "RESULT_MAX_FLOW": _fmt(float(analysis["max_flow_kbpd"])),
         "RESULT_MIN_CUT_CAPACITY": _fmt(float(analysis["min_cut_capacity_kbpd"])),
@@ -769,32 +741,27 @@ def _config_tokens(config: dict[str, Any]) -> dict[str, str]:
 
 
 def _declared_config_tokens(config: dict[str, Any]) -> dict[str, str]:
-    """``CONFIG_*`` tokens typed by the author in ``manuscript/config.yaml``."""
-    experiment = config.get("experiment", {}) or {}
-    if not isinstance(experiment, dict):
-        raise TypeError("manuscript config 'experiment' section must be a mapping")
-    pipeline = experiment.get("pipeline", {}) or {}
-    submarine = experiment.get("submarine", {}) or {}
-    hostage = experiment.get("hostage", {}) or {}
-    power = experiment.get("power_grid", {}) or {}
-    negotiation = experiment.get("negotiation", {}) or {}
-    fusion = experiment.get("fusion", {}) or {}
-    sensors = submarine.get("sensors", []) or []
-    rates = hostage_params(hostage)
-    events = kindness_events(hostage)
-    initial = hostage_initial_state(hostage)
+    """``CONFIG_*`` tokens typed by the author in ``manuscript/config.yaml``.
+
+    Reads the same fail-closed :class:`MissionScenario` as the models, so a
+    deleted key raises here rather than being replaced by a stale default.
+    """
+    scenario = build_mission_scenario(config)
+    rates = scenario.hostage_params
+    events = scenario.hostage_events
+    initial = scenario.hostage_initial
+    negotiation = scenario.negotiation_params
+    fusion = scenario.fusion_config
     tokens = {
-        "CONFIG_SEED": str(experiment.get("seed", 1999)),
-        "CONFIG_TAMPER_EVENTS": str(int(pipeline.get("tamper_events", 40))),
-        "CONFIG_DETECTION_PROBABILITY": _fmt(
-            float(pipeline.get("detection_probability", 0.85))
-        ),
-        "CONFIG_SUB_GRID": str(int(submarine.get("grid_size", 16))),
-        "CONFIG_SUB_STEP_KM": _fmt(float(submarine.get("step_m", 3000.0)) / 1000.0, 0),
-        "CONFIG_SUB_SENSORS": str(len(sensors)),
-        "CONFIG_HOSTAGE_DAYS": _fmt(float(hostage.get("days", 30.0)), 1),
-        "CONFIG_HOSTAGE_DT": _fmt(float(hostage.get("dt", 0.25))),
-        "CONFIG_HOSTAGE_ONSET": _fmt(float(hostage.get("onset_threshold", 0.5))),
+        "CONFIG_SEED": str(scenario.seed),
+        "CONFIG_TAMPER_EVENTS": str(scenario.tamper_events),
+        "CONFIG_DETECTION_PROBABILITY": _fmt(scenario.detection_probability),
+        "CONFIG_SUB_GRID": str(scenario.submarine_grid),
+        "CONFIG_SUB_STEP_KM": _fmt(scenario.submarine_step_m / 1000.0, 0),
+        "CONFIG_SUB_SENSORS": str(len(scenario.submarine_sensors)),
+        "CONFIG_HOSTAGE_DAYS": _fmt(scenario.hostage_days, 1),
+        "CONFIG_HOSTAGE_DT": _fmt(scenario.hostage_dt),
+        "CONFIG_HOSTAGE_ONSET": _fmt(scenario.hostage_onset),
         "CONFIG_HOSTAGE_INITIAL_STATE": ", ".join(_fmt(v, 2) for v in initial),
         "CONFIG_HOSTAGE_FEAR_DECAY": _fmt(rates.fear_decay),
         "CONFIG_HOSTAGE_THREAT_SENSITIVITY": _fmt(rates.threat_sensitivity),
@@ -808,30 +775,16 @@ def _declared_config_tokens(config: dict[str, Any]) -> dict[str, str]:
         "CONFIG_HOSTAGE_KINDNESS_SCHEDULE": "; ".join(
             f"day {_fmt(ev.day, 1)} x {_fmt(ev.magnitude, 2)}" for ev in events
         ),
-        "CONFIG_GRID_INITIAL_OUTAGE": str(power.get("initial_outage", "3->5")),
-        "CONFIG_NEG_DEADLINE_DAYS": _fmt(
-            float(negotiation.get("deadline_days", 10.0)), 1
-        ),
-        "CONFIG_NEG_NEGOTIATOR_DISCOUNT": _fmt(
-            float(negotiation.get("negotiator_discount", 0.90))
-        ),
-        "CONFIG_NEG_CONCESSION_RATE": _fmt(
-            float(negotiation.get("concession_rate", 0.08))
-        ),
-        "CONFIG_NEG_CAPTOR_DISCOUNT_BASE": _fmt(
-            float(negotiation.get("captor_discount_base", 0.55))
-        ),
-        "CONFIG_NEG_CAPTOR_DISCOUNT_GAIN": _fmt(
-            float(negotiation.get("captor_discount_gain", 0.45))
-        ),
-        "CONFIG_NEG_INITIAL_DEMAND": _fmt(
-            float(negotiation.get("initial_demand", 0.95))
-        ),
-        "CONFIG_NEG_INITIAL_OFFER": _fmt(float(negotiation.get("initial_offer", 0.05))),
-        "CONFIG_FUSION_STEPS": str(int(fusion.get("steps", 20))),
-        "CONFIG_FUSION_MEASUREMENT_NOISE": _fmt(
-            float(fusion.get("measurement_noise", 2.0))
-        ),
+        "CONFIG_GRID_INITIAL_OUTAGE": str(scenario.grid_outage),
+        "CONFIG_NEG_DEADLINE_DAYS": _fmt(negotiation.deadline_days, 1),
+        "CONFIG_NEG_NEGOTIATOR_DISCOUNT": _fmt(negotiation.negotiator_discount),
+        "CONFIG_NEG_CONCESSION_RATE": _fmt(negotiation.concession_rate),
+        "CONFIG_NEG_CAPTOR_DISCOUNT_BASE": _fmt(negotiation.captor_discount_base),
+        "CONFIG_NEG_CAPTOR_DISCOUNT_GAIN": _fmt(negotiation.captor_discount_gain),
+        "CONFIG_NEG_INITIAL_DEMAND": _fmt(negotiation.initial_demand),
+        "CONFIG_NEG_INITIAL_OFFER": _fmt(negotiation.initial_offer),
+        "CONFIG_FUSION_STEPS": str(fusion.steps),
+        "CONFIG_FUSION_MEASUREMENT_NOISE": _fmt(fusion.measurement_noise),
     }
     # The frozen name set is asserted against this dict in
     # tests/test_manuscript_variables.py rather than re-checked here: an
@@ -847,13 +800,10 @@ def _derived_dataset_tokens(config: dict[str, Any]) -> dict[str, str]:
     ``CHOKE_UTILIZATION_THRESHOLD``. The config only selects *which* dataset
     element to report (the initial outage), never its value.
     """
-    # `_config_tokens` runs `_declared_config_tokens` first, which rejects a
-    # non-mapping `experiment:` section, so no duplicate guard is needed here.
-    experiment = config.get("experiment", {}) or {}
-    power = experiment.get("power_grid", {}) or {}
+    scenario = build_mission_scenario(config)
     network = pipeline_security.default_pipeline()
     grid = power_grid.default_power_grid()
-    strong_tie = grid.line_id(str(power.get("initial_outage", "3->5")))
+    strong_tie = grid.line_id(scenario.grid_outage)
     # The "weak tie" is the other interconnector into the strong tie's load-area
     # bus: same target bus, lower rating. Derived from the dataset, never typed.
     weak_ties = sorted(

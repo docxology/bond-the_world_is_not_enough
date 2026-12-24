@@ -161,6 +161,34 @@ class TestIntegrate:
         assert "fear_final" in d
 
 
+class TestHorizonAndEndpointSummaries:
+    """The series lands on the requested horizon and summarizes the last point."""
+
+    @pytest.mark.parametrize(
+        ("days", "dt"),
+        [(0.5, 1.0), (1.0, 0.4), (1.0, 0.3), (2.5, 0.7), (30.0, 0.25)],
+    )
+    def test_series_ends_on_the_requested_horizon(self, days: float, dt: float) -> None:
+        result = H.integrate_dynamics(days=days, dt=dt)
+        assert result.days[0] == 0.0
+        assert result.days[-1] == pytest.approx(days)
+        assert result.days == sorted(result.days)
+        assert result.as_dict()["days_simulated"] == pytest.approx(days)
+
+    def test_final_point_sets_onset_and_peak(self) -> None:
+        result = H.integrate_dynamics(
+            days=2.0,
+            dt=0.5,
+            initial_state=(0.0, 0.0, 0.0),
+            onset_threshold=0.15,
+            events=(H.KindnessEvent(day=0.0, magnitude=1.0),),
+        )
+        assert result.final_syndrome >= 0.15
+        assert result.onset_day == pytest.approx(2.0)
+        assert result.peak_day == pytest.approx(2.0)
+        assert result.peak_syndrome == pytest.approx(result.final_syndrome)
+
+
 class TestThreatDecayAnalytic:
     """The threat schedule must match its closed form, not merely be monotone."""
 

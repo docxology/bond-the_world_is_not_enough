@@ -106,6 +106,46 @@ class TestGenerateAllFigures:
         assert path.stat().st_size > 0
 
 
+class TestFiguresFollowTheScenario:
+    """The figure generator must consume the shared config-driven scenario."""
+
+    def test_default_run_matches_an_explicit_scenario(self, tmp_path: Path) -> None:
+        from the_world_is_not_enough import manuscript_variables as MV
+
+        scenario = MV.build_mission_scenario()
+        default = F.generate_all_figures(tmp_path / "default")
+        explicit = F.generate_all_figures(tmp_path / "explicit", scenario=scenario)
+        for name, path in default.items():
+            assert path.read_bytes() == explicit[name].read_bytes()
+
+    def test_config_edits_move_the_figure_inputs(self, tmp_path: Path) -> None:
+        from the_world_is_not_enough import manuscript_variables as MV
+
+        config = MV.load_manuscript_config()
+        config["experiment"]["submarine"]["sensors"] = [
+            {
+                "x": 2,
+                "y": 2,
+                "source_level": 125.0,
+                "noise_level": 78.0,
+                "absorption_db_per_km": 0.5,
+                "detection_threshold_db": 15.0,
+            }
+        ]
+        config["experiment"]["hostage"]["dynamics"]["fear_decay"] = 0.9
+        scenario = MV.build_mission_scenario(config)
+        baseline = F.generate_all_figures(tmp_path / "baseline")
+        changed = F.generate_all_figures(tmp_path / "changed", scenario=scenario)
+        assert (
+            baseline["submarine_detection"].read_bytes()
+            != changed["submarine_detection"].read_bytes()
+        )
+        assert (
+            baseline["hostage_dynamics"].read_bytes()
+            != changed["hostage_dynamics"].read_bytes()
+        )
+
+
 class TestProcessIndependentLayout:
     """The figure bytes must not depend on the interpreter's string-hash salt.
 

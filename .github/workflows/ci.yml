@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --frozen --extra dev
+
+      - name: Test suite with coverage floor
+        run: uv run pytest tests/ --cov=src --cov-fail-under=90
+
+      - name: Lint and format
+        run: |
+          uv run ruff check src/ scripts/ tests/
+          uv run ruff format --check src/ scripts/ tests/
+
+      - name: Type check
+        run: uv run mypy src/ scripts/
+
+      - name: Manuscript token gate
+        run: uv run python scripts/z_generate_manuscript_variables.py
+
+      - name: Vendor provenance check
+        run: uv run python scripts/vendor.py --check
+
+      - name: Template lineage grep
+        run: |
+          if rg -n "template[_]code_project" . --glob '!uv.lock' --glob '!.git/**'; then
+            echo "found template lineage strings" >&2
+            exit 1
+          fi
+          echo "clean"
