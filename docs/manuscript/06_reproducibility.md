@@ -4,13 +4,16 @@ The ELEKTRA package is deterministic by construction.
 
 ## Determinism guarantees
 
-- **Fixed seed.** The package has exactly two stochastic steps and both are
-  seeded from the same value (`{{CONFIG_SEED}}`, the film's release year): the
-  tamper-event simulation draws from Python's `random.Random`, and the
-  sensor-fusion measurement noise from `numpy.random.default_rng`. Every other
-  model — max-flow/min-cut, betweenness, the sonar field, Dijkstra routing, the
-  RK4 integration, the DC load flow and its cascade, and the bargaining
-  equilibrium — makes no random draws at all. Runs are byte-reproducible.
+- **Fixed seed.** The package has exactly two stochastic steps, each seeded
+  from its own declared config key: the tamper-event simulation draws from
+  Python's `random.Random` seeded with `{{CONFIG_SEED}}` (the film's release
+  year), and the sensor-fusion measurement noise draws from
+  `numpy.random.default_rng` seeded with `experiment.fusion.seed`. Both keys
+  are read from `config.yaml` by the same shared scenario, so the mission and
+  the manuscript agree. Every other model — max-flow/min-cut, betweenness, the
+  sonar field, Dijkstra routing, the RK4 integration, the DC load flow and its
+  cascade, and the bargaining equilibrium — makes no random draws at all. Runs
+  are byte-reproducible.
 - **No wall-clock anywhere in the persisted artifacts.** The mission outcome's
   `Provenance.wall_time_s` is always `0.0`; persisted provenance records use a
   fixed nominal mission epoch. `MANUSCRIPT_EDITION_STAMP` is the only

@@ -195,14 +195,17 @@ added *inside*: more plan steps, more result keys, more gadgets.
 | `brief()` | `MissionBrief` | Declares film, codename `ELEKTRA`, four objectives, six `Asset` manifests (one per pillar), and three `Constraint`s (determinism, isolation, math). |
 | `recon(request)` | `ReconReport` | Seven `Finding`s: the caller's goal plus one measured surface per pillar (node/segment counts, grid size and sensor count, integration horizon, bus/line counts, negotiation deadline, fix count). |
 | `plan(brief)` | `MissionPlan` | Eight `Step`s: choke-point analysis, tamper simulation, risk map, evasion routing, hostage integration, cascade blackout, bargaining settlement, submarine tracking. |
-| `execute(plan)` | `MissionOutcome` | Runs all eight against the pure cores via `_run_steps()`, returns the measured result keys plus `steps_completed`, wrapped in `Provenance(package_version, seed=1999, input_hash, wall_time_s=0.0)`. |
+| `execute(plan)` | `MissionOutcome` | Runs all eight against the pure cores via `_run_steps()`, returns the measured result keys plus `steps_completed`, wrapped in `Provenance(package_version, seed=_scenario().seed, input_hash, wall_time_s=0.0)`. |
 | `debrief(outcome)` | `Debrief` | Six lessons derived *from the measured outcome dict*, never restated from a literal. |
 
 Supporting pieces:
 
 - `mission_input_hash(plan)` — SHA-256 over the sorted-JSON canonical form of
-  `(step.name, step.action, step.params)` plus `_plan_params()`. Two
-  executions of the same mission hash identically; this is what makes
+  `(step.name, step.action, step.params)` plus the complete canonical
+  `MissionScenario` (sensors, hostage rates/events/initial state, negotiation
+  parameters, fusion configuration, and seed). Two executions of the same
+  mission hash identically, and any config edit that changes a model input
+  changes the hash; this is what makes
   `test_mission.py::TestExecute::test_deterministic` a real assertion rather
   than a tautology.
 - The tunable mission inputs come from the *single source of truth*:
@@ -281,7 +284,8 @@ constants are `MISSION_CODENAME` (``ELEKTRA``) and `MISSION_FILM`
 `figure_submarine_detection()`, `figure_hostage_dynamics()` and
 `figure_sensor_fusion_track()` to write `pipeline_network.png`,
 `submarine_detection.png`, `hostage_dynamics.png` and
-`sensor_fusion_track.png`. No timestamps are drawn.
+`sensor_fusion_track.png`. The hostage-dynamics reference line is drawn at the
+scenario's configured onset threshold. No timestamps are drawn.
 
 ## Scripts
 

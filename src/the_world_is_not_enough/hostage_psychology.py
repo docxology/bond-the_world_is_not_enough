@@ -261,10 +261,11 @@ def integrate_dynamics(
     peak = -1.0
     peak_day = 0.0
 
-    # An explicit endpoint grid: full ``dt`` steps, then a final capped step
-    # that lands the series exactly on the requested horizon.
+    # An explicit endpoint grid: full ``dt`` steps strictly inside the
+    # horizon, then the exact requested endpoint. Filtering ``i * dt < days``
+    # keeps the endpoint unique when ``days / dt`` rounds above an integer.
     n_steps = math.ceil(days / dt)
-    grid = [i * dt for i in range(n_steps)]
+    grid = [i * dt for i in range(n_steps) if i * dt < days]
     grid.append(days)
 
     for index, t in enumerate(grid):

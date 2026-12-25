@@ -4,7 +4,7 @@ Live, measured counts for this package. Every row below was read off a real
 run of the commands in the "Regenerate" section — do not hand-edit a value,
 and do not let prose elsewhere in the package restate one.
 
-Measured 2026-11-04 on Python 3.15.1 with the locked tools (ruff 0.16.1,
+Measured 2026-12-24 on Python 3.15.2 with the locked tools (ruff 0.16.1,
 mypy 2.3.0), after `bond-api` and `bond-utilities` moved to the recorded copies
 under `vendor/` and after the figure layout stopped depending on `hash()`
 (TODO row W5).
@@ -17,7 +17,7 @@ Before 2026-11-04 it was false — one figure changed on every run.
 
 | Metric | Value |
 | --- | --- |
-| Test count (pytest, 0 failed / 0 skipped) | 407 |
+| Test count (pytest, 0 failed / 0 skipped) | 425 |
 | Line + branch coverage on `src/` | 100.00% (gate: ≥90%) |
 | Coverage gate | `uv run pytest tests/ --cov=src --cov-fail-under=90` |
 | Mocks | 0 (no `unittest.mock` / `MagicMock` / `mocker.patch` / `monkeypatch`) |

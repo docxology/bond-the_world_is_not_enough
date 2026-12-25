@@ -175,6 +175,20 @@ class TestHorizonAndEndpointSummaries:
         assert result.days == sorted(result.days)
         assert result.as_dict()["days_simulated"] == pytest.approx(days)
 
+    @pytest.mark.parametrize(
+        ("days", "dt"),
+        [(2.1, 0.3), (4.2, 0.3), (16.8, 0.15)],
+    )
+    def test_endpoint_grid_has_no_duplicate_final_sample(
+        self, days: float, dt: float
+    ) -> None:
+        result = H.integrate_dynamics(days=days, dt=dt)
+        assert result.days[-1] == days
+        assert all(
+            later > earlier for earlier, later in zip(result.days, result.days[1:])
+        )
+        assert len(result.days) == len(set(result.days))
+
     def test_final_point_sets_onset_and_peak(self) -> None:
         result = H.integrate_dynamics(
             days=2.0,
