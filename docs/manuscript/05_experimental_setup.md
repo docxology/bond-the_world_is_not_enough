@@ -18,7 +18,7 @@ The split is enforced in code
 | Parameter | Token | Source | Value |
 |---|---|---|---|
 | Mission codename | `MISSION_CODENAME` | derived | {{MISSION_CODENAME}} |
-| Deterministic seed | `CONFIG_SEED` | config.yaml | {{CONFIG_SEED}} |
+| Tamper-simulation seed | `CONFIG_SEED` | config.yaml | {{CONFIG_SEED}} |
 | Pipeline nodes | `CONFIG_PIPELINE_NODES` | derived | {{CONFIG_PIPELINE_NODES}} |
 | Pipeline segments | `CONFIG_PIPELINE_SEGMENTS` | derived | {{CONFIG_PIPELINE_SEGMENTS}} |
 | Choke-point utilization threshold (%) | `CONFIG_CHOKE_UTILIZATION` | derived | {{CONFIG_CHOKE_UTILIZATION}} |

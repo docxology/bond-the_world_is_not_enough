@@ -24,6 +24,7 @@ added as extra plan steps, result keys, and gadgets, not as protocol changes.
 
 from __future__ import annotations
 
+import dataclasses
 import functools
 import hashlib
 import json
@@ -169,11 +170,14 @@ def _plan_params() -> dict[str, Any]:
 
 
 def mission_input_hash(plan: MissionPlan) -> str:
-    """Stable SHA-256 fingerprint of the executed plan and its parameters.
+    """Stable SHA-256 fingerprint of the executed plan and every scenario input.
 
-    Deterministic by construction: the canonical form is the sorted JSON of
-    ``(step.name, step.action, step.params)`` plus the fixed plan parameters,
-    so two executions of the same mission hash identically.
+    The canonical form is the sorted JSON of the plan's
+    ``(step.name, step.action, step.params)`` plus the complete canonical
+    ``MissionScenario`` (sensors, hostage rates/events/initial state,
+    negotiation parameters, fusion configuration, and seed), so two executions
+    of the same mission hash identically and any config edit that changes a
+    model input changes the hash.
     """
     canonical = json.dumps(
         {
@@ -181,7 +185,7 @@ def mission_input_hash(plan: MissionPlan) -> str:
                 {"name": s.name, "action": s.action, "params": s.params}
                 for s in plan.steps
             ],
-            "params": _plan_params(),
+            "scenario": dataclasses.asdict(_scenario()),
         },
         sort_keys=True,
     )
@@ -198,7 +202,7 @@ def _run_steps() -> dict[str, Any]:
         pipeline_security.simulate_tamper(
             _PIPELINE,
             _scenario().tamper_events,
-            SEED,
+            _scenario().seed,
             _scenario().detection_probability,
         ),
     )
@@ -306,9 +310,9 @@ class MissionProvider:
                 Constraint(
                     kind="determinism",
                     detail=(
-                        f"fixed seed {SEED}; the only stochastic steps (tamper "
-                        "simulation, fusion measurement noise) draw from seeded "
-                        "generators, so every run is byte-reproducible"
+                        f"fixed seed {_scenario().seed}; the only stochastic steps "
+                        "(tamper simulation, fusion measurement noise) draw from "
+                        "seeded generators, so every run is byte-reproducible"
                     ),
                 ),
                 Constraint(
@@ -430,7 +434,7 @@ class MissionProvider:
             results=results,
             provenance=Provenance(
                 package_version=PACKAGE_VERSION,
-                seed=SEED,
+                seed=_scenario().seed,
                 input_hash=mission_input_hash(plan),
                 wall_time_s=0.0,
             ),
@@ -462,7 +466,7 @@ class MissionProvider:
                 f"Kalman fusion cut track RMSE from {r['track_measurement_rmse']:.2f} to "
                 f"{r['track_filter_rmse']:.2f} ({r['track_gain'] * 100.0:.1f}% gain) over the fixes"
             ),
-            f"deterministic provenance (seed {SEED}, wall_time 0) makes every result auditable",
+            f"deterministic provenance (seed {_scenario().seed}, wall_time 0) makes every result auditable",
         ]
         return Debrief(outcome=outcome, lessons=tuple(lessons))
 

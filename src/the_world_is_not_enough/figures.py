@@ -175,6 +175,8 @@ def figure_submarine_detection(
 def figure_hostage_dynamics(
     result: hostage_psychology.HostageDynamicsResult,
     save_path: str | os.PathLike[str] = "output/figures/hostage_dynamics.png",
+    *,
+    onset_threshold: float = 0.5,
 ) -> Path:
     """Render the Stockholm-syndrome ODE time series (all four states + index)."""
     _style()
@@ -185,7 +187,7 @@ def figure_hostage_dynamics(
         result.days, result.identification, label="identification I", color="#8e44ad"
     )
     ax.plot(result.days, result.syndrome, label="syndrome index S", color="black", lw=2)
-    ax.axhline(0.5, color="gray", ls=":", lw=1)
+    ax.axhline(onset_threshold, color="gray", ls=":", lw=1)
     ax.set_title("Hostage-psychology influence model — Stockholm-syndrome dynamics")
     ax.set_xlabel("days in captivity")
     ax.set_ylabel("state (0..1)")
@@ -272,7 +274,11 @@ def generate_all_figures(
         events=scenario.hostage_events,
         initial_state=scenario.hostage_initial,
     )
-    fig3 = figure_hostage_dynamics(dynamics, out / "hostage_dynamics.png")
+    fig3 = figure_hostage_dynamics(
+        dynamics,
+        out / "hostage_dynamics.png",
+        onset_threshold=scenario.hostage_onset,
+    )
 
     tracking = scenario.fusion_config
     truth, measurements = sensor_fusion.generate_track(tracking)

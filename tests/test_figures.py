@@ -74,6 +74,18 @@ class TestIndividualFigures:
         assert path.is_file()
         assert path.stat().st_size > 0
 
+    def test_hostage_dynamics_reference_line_follows_threshold(
+        self, tmp_path: Path
+    ) -> None:
+        result = hostage_psychology.integrate_dynamics()
+        low = F.figure_hostage_dynamics(
+            result, tmp_path / "low.png", onset_threshold=0.3
+        )
+        high = F.figure_hostage_dynamics(
+            result, tmp_path / "high.png", onset_threshold=0.5
+        )
+        assert low.read_bytes() != high.read_bytes()
+
 
 class TestGenerateAllFigures:
     def test_writes_all_four(self, tmp_path: Path) -> None:
@@ -140,6 +152,19 @@ class TestFiguresFollowTheScenario:
             baseline["submarine_detection"].read_bytes()
             != changed["submarine_detection"].read_bytes()
         )
+        assert (
+            baseline["hostage_dynamics"].read_bytes()
+            != changed["hostage_dynamics"].read_bytes()
+        )
+
+    def test_onset_threshold_moves_the_hostage_marker(self, tmp_path: Path) -> None:
+        from the_world_is_not_enough import manuscript_variables as MV
+
+        config = MV.load_manuscript_config()
+        config["experiment"]["hostage"]["onset_threshold"] = 0.3
+        scenario = MV.build_mission_scenario(config)
+        baseline = F.generate_all_figures(tmp_path / "baseline")
+        changed = F.generate_all_figures(tmp_path / "changed", scenario=scenario)
         assert (
             baseline["hostage_dynamics"].read_bytes()
             != changed["hostage_dynamics"].read_bytes()

@@ -7,10 +7,14 @@ slug-based discovery.
 
 from __future__ import annotations
 
+import contextlib
+import copy
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 from bond_api.discovery import load_provider
 from bond_api.protocol import (
     MissionOutcome,
@@ -30,6 +34,30 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 
 def make_provider() -> mission.MissionProvider:
     return mission.MissionProvider()
+
+
+@contextlib.contextmanager
+def config_override(directory: Path, config: dict[str, Any]) -> Iterator[None]:
+    """Point the shared scenario loader at a temporary config file.
+
+    ``mission._scenario`` is cached and ``manuscript_variables`` resolves
+    ``DEFAULT_CONFIG_PATH`` at call time, so swapping the path (and clearing
+    the cache on both sides) is how a test exercises a real config edit
+    without touching the committed file.
+    """
+    from the_world_is_not_enough import manuscript_variables as MV
+
+    directory.mkdir(parents=True, exist_ok=True)
+    config_file = directory / "config.yaml"
+    config_file.write_text(yaml.safe_dump(config), encoding="utf-8")
+    original = MV.DEFAULT_CONFIG_PATH
+    MV.DEFAULT_CONFIG_PATH = config_file
+    mission._scenario.cache_clear()
+    try:
+        yield
+    finally:
+        MV.DEFAULT_CONFIG_PATH = original
+        mission._scenario.cache_clear()
 
 
 class TestProviderConformance:
@@ -118,6 +146,81 @@ class TestExecute:
         h2 = mission.mission_input_hash(plan)
         assert h1 == h2
         assert len(h1) == 64  # sha256 hex
+
+    def test_input_hash_changes_when_any_config_input_changes(
+        self, tmp_path: Path
+    ) -> None:
+        """Every config-driven input must move the provenance fingerprint."""
+        from the_world_is_not_enough import manuscript_variables as MV
+
+        provider = make_provider()
+        baseline_plan = provider.plan(provider.brief())
+        baseline_hash = mission.mission_input_hash(baseline_plan)
+
+        mutations: dict[str, Any] = {
+            "seed": lambda c: c["experiment"].__setitem__("seed", 7),
+            "sensors": lambda c: c["experiment"]["submarine"]["sensors"][0].__setitem__(
+                "x", 14
+            ),
+            "hostage_rates": lambda c: c["experiment"]["hostage"][
+                "dynamics"
+            ].__setitem__("fear_decay", 0.9),
+            "hostage_events": lambda c: c["experiment"]["hostage"]["kindness_events"][
+                0
+            ].__setitem__("day", 3.0),
+            "hostage_initial": lambda c: c["experiment"]["hostage"].__setitem__(
+                "initial_state", [0.5, 0.0, 0.02]
+            ),
+            "negotiation": lambda c: c["experiment"]["negotiation"].__setitem__(
+                "deadline_days", 11.0
+            ),
+            "fusion_seed": lambda c: c["experiment"]["fusion"].__setitem__("seed", 7),
+            "fusion_noise": lambda c: c["experiment"]["fusion"].__setitem__(
+                "process_noise", 0.2
+            ),
+        }
+        for name, mutate in mutations.items():
+            config = copy.deepcopy(MV.load_manuscript_config())
+            mutate(config)
+            with config_override(tmp_path / name, config):
+                changed_hash = mission.mission_input_hash(baseline_plan)
+                assert changed_hash != baseline_hash, name
+
+        config = copy.deepcopy(MV.load_manuscript_config())
+        config["experiment"]["hostage"]["dynamics"]["fear_decay"] = 0.9
+        with config_override(tmp_path / "outcome", config):
+            outcome = provider.execute(provider.plan(provider.brief()))
+            assert outcome.provenance.input_hash != baseline_hash
+
+    def test_config_seed_drives_mission_and_manuscript_tamper(
+        self, tmp_path: Path
+    ) -> None:
+        """``experiment.seed`` must move the mission and manuscript together."""
+        from the_world_is_not_enough import manuscript_variables as MV
+
+        baseline_provider = make_provider()
+        baseline = baseline_provider.execute(
+            baseline_provider.plan(baseline_provider.brief())
+        )
+        config = copy.deepcopy(MV.load_manuscript_config())
+        config["experiment"]["seed"] = 7
+        with config_override(tmp_path, config):
+            provider = make_provider()
+            outcome = provider.execute(provider.plan(provider.brief()))
+            variables = MV.generate_variables()
+            assert outcome.provenance.seed == 7
+            assert (
+                outcome.results["tamper_detection_rate"]
+                != baseline.results["tamper_detection_rate"]
+            )
+            assert (
+                f"{outcome.results['tamper_detection_rate'] * 100.0:.3f}"
+                == variables["RESULT_TAMPER_DETECTION_RATE"]
+            )
+            assert (
+                f"{outcome.results['tamper_throughput_lost_kbbl']:.3f}"
+                == variables["RESULT_TAMPER_THROUGHPUT_LOST"]
+            )
 
     def test_the_scenario_consumes_every_config_leaf(self) -> None:
         """V1/C1: every `experiment:` leaf is consumed by the shared scenario.
