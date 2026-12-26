@@ -1,4 +1,4 @@
-# Verification — compliance-bond-the_world_is_not_enough
+# Verification — bond-the_world_is_not_enough
 
 Run these checks from a clean checkout:
 
