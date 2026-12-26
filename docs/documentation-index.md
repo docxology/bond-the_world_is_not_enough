@@ -1,4 +1,4 @@
-# Documentation index — compliance-bond-the_world_is_not_enough
+# Documentation index — bond-the_world_is_not_enough
 
 | Document | Purpose |
 | --- | --- |

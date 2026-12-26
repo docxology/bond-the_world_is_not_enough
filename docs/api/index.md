@@ -1,4 +1,4 @@
-# API index — compliance-bond-the_world_is_not_enough
+# API index — bond-the_world_is_not_enough
 
 Generated-by-hand starting point; refine with the repository's real public API.
 

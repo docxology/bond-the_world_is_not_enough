@@ -1,4 +1,4 @@
-# Contributing to compliance-bond-the_world_is_not_enough
+# Contributing to bond-the_world_is_not_enough
 
 1. Read [AGENTS.md](AGENTS.md) and [docs/repository-standard.md](docs/repository-standard.md).
 2. Create a focused branch from `main`.
