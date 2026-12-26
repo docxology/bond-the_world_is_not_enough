@@ -198,3 +198,7 @@ packages sit beside this directory (`../bond-*`). The suite tree
 stays local; this package's only remote is its GitHub publish mirror
 (`origin`). Scope is exactly this package directory. See
 `TODO.md` for the open work, the accepted limitations, and the gates.
+
+## Repository standard
+
+- License: see `LICENSE`.
