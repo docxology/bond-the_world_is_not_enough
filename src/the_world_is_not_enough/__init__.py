@@ -43,3 +43,5 @@ __all__ = [
     "sensor_fusion",
     "sub_defense",
 ]
+
+__version__ = "0.1.0"

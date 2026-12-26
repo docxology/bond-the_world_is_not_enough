@@ -108,3 +108,8 @@ experiment:
     process_noise: 0.1
     measurement_noise: 2.0
     seed: 1999
+
+files:
+  - "standard_overview.md"
+  - "07_scope_and_related_work.md"
+  - "99_references.md"
