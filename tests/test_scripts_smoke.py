@@ -8,6 +8,7 @@ no mocks.
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -56,6 +57,51 @@ class TestPhaseScripts:
         data = json_output("debrief.py")
         assert data.get("__bond_type__") == "Debrief"
         assert data["lessons"]["__bond_type__"] == "tuple"
+
+
+class TestApiIndex:
+    def test_committed_index_is_current(self) -> None:
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/build_api_docs.py"), "--check"],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        assert proc.returncode == 0, proc.stderr
+
+    def test_write_and_read_only_drift_check(self, tmp_path: Path) -> None:
+        script = tmp_path / "scripts/build_api_docs.py"
+        script.parent.mkdir()
+        shutil.copyfile(ROOT / "scripts/build_api_docs.py", script)
+        package = tmp_path / "src/the_world_is_not_enough"
+        package.mkdir(parents=True)
+        (package / "__init__.py").write_text("", encoding="utf-8")
+        index = tmp_path / "docs/api/index.md"
+
+        def run(mode: str) -> int:
+            return subprocess.run(
+                [sys.executable, str(script), mode], check=False
+            ).returncode
+
+        assert run("--check") == 1
+        assert not index.exists()
+        assert run("--write") == 0
+        original = index.read_bytes()
+        assert run("--check") == 0
+        module = package / "new_module.py"
+        module.write_text("raise RuntimeError('do not import')\n", encoding="utf-8")
+        assert run("--check") == 1
+        assert index.read_bytes() == original
+        assert run("--write") == 0
+        assert b"new_module.py" in index.read_bytes()
+        assert run("--check") == 0
+        module.unlink()
+        assert run("--check") == 1
+        assert run("--write") == 0
+        assert index.read_bytes() == original
+        index.write_bytes(original + b"manual edit\n")
+        assert run("--check") == 1
+        assert index.read_bytes() == original + b"manual edit\n"
 
 
 class TestFigureScript:

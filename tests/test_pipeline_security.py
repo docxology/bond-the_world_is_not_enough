@@ -205,6 +205,22 @@ class TestMinCut:
 
 # ------------------------------------------------------------ betweenness
 class TestEdgeBetweenness:
+    def test_report_uses_declared_ids(self) -> None:
+        net = P.default_pipeline()
+        scores = P.edge_betweenness(net)
+        assert scores.keys() == {edge.id for edge in net.edges}
+        assert P.analyze_choke_points(net)["betweenness"] == scores
+        assert scores["PUMP0->J1"] > 0
+        assert scores["J9->J10"] > 0
+
+    def test_reciprocal_ids_share_the_undirected_score(self) -> None:
+        net = P.PipelineNetwork(
+            source="B",
+            sink="A",
+            edges=[P.PipelineEdge("B", "A", 1.0), P.PipelineEdge("A", "B", 1.0)],
+        )
+        assert P.edge_betweenness(net) == {"B->A": 1.0, "A->B": 1.0}
+
     def test_empty(self) -> None:
         assert P.edge_betweenness(P.PipelineNetwork(source="S", sink="T")) == {}
 

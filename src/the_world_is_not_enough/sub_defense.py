@@ -356,9 +356,10 @@ def scenario_fingerprint(
     start: tuple[int, int],
     goal: tuple[int, int],
 ) -> str:
-    """Stable fingerprint of a detection/evasion scenario (for provenance hashing)."""
+    """Encode the grid, endpoints and all sensor fields in stable sensor order."""
     sensor_lines = sorted(
         f"{s.x},{s.y}|{s.source_level}|{s.noise_level}|{s.detection_threshold_db}"
+        f"|{s.absorption_db_per_km}|{s.directivity_index}"
         for s in sensors
     )
     return "|".join(

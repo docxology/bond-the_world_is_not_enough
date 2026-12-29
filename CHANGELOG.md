@@ -6,6 +6,12 @@ All notable changes to `bond-the_world_is_not_enough` are documented here. The f
 
 ## [Unreleased]
 
+### Fixed
+
+- Include absorption and directivity in scenario fingerprints.
+- Report undirected betweenness under each declared segment ID.
+- Restore the documented API index check and add a regeneration command.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added
