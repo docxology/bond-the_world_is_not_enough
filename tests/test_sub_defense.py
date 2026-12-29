@@ -213,6 +213,17 @@ class TestTriangulate:
 
 
 class TestScenarioFingerprint:
+    def test_sensor_parameters_are_distinct_and_order_independent(self) -> None:
+        def fingerprint(*sensors: S.Sensor) -> str:
+            return S.scenario_fingerprint(4, sensors, (0, 0), (3, 3))
+
+        base = S.Sensor(1, 1)
+        absorption = S.Sensor(1, 1, absorption_db_per_km=0.5)
+        directivity = S.Sensor(1, 1, directivity_index=1.0)
+        assert fingerprint(base) != fingerprint(absorption)
+        assert fingerprint(base) != fingerprint(directivity)
+        assert fingerprint(absorption, base) == fingerprint(base, absorption)
+
     def test_stable_and_distinct(self) -> None:
         s1 = (S.Sensor(x=1, y=1),)
         fp = S.scenario_fingerprint(16, s1, (0, 0), (3, 3))

@@ -299,8 +299,9 @@ def edge_betweenness(network: PipelineNetwork) -> dict[str, float]:
 
     For each origin ``s``, a BFS builds the DAG of shortest paths; path counts
     are pushed along that DAG to accumulate, for every edge, the fraction of
-    all-pairs shortest paths that traverse it. Deterministic. Returns a map of
-    ``edge_id -> score`` (0..1, larger = more segments route through it).
+    all-pairs shortest paths that traverse it. Scores use the undirected
+    topology and are keyed by the declared edge IDs. Reciprocal edges share
+    the same score.
     """
     if not network.edges:
         return {}
@@ -313,7 +314,7 @@ def edge_betweenness(network: PipelineNetwork) -> dict[str, float]:
             edge.source, []
         ) + [edge.source]
 
-    edge_flow: dict[str, float] = {}
+    edge_flow: dict[tuple[str, str], float] = {}
     for source in network.nodes:
         # BFS to get order + parents-of-shortest-paths
         order: list[str] = []
@@ -347,11 +348,14 @@ def edge_betweenness(network: PipelineNetwork) -> dict[str, float]:
     # unreachable dead code (V2).
     n = network.node_count()
     denominator = max(1.0, n * (n - 1))
-    return {key: value / denominator for key, value in edge_flow.items()}
+    return {
+        edge.id: edge_flow[_undirected_key(edge.source, edge.target)] / denominator
+        for edge in network.edges
+    }
 
 
-def _undirected_key(a: str, b: str) -> str:
-    return f"{a}->{b}" if a < b else f"{b}->{a}"
+def _undirected_key(a: str, b: str) -> tuple[str, str]:
+    return (a, b) if a < b else (b, a)
 
 
 def flow_criticality(
@@ -438,7 +442,7 @@ def analyze_choke_points(network: PipelineNetwork) -> dict[str, object]:
         "choke_point_count": len(choke_points),
         "top_choke_point": choke_points[0].id if choke_points else "none",
         "criticality": {e.id: criticality[e.id] for e in network.edges},
-        "betweenness": {e.id: betweenness.get(e.id, 0.0) for e in network.edges},
+        "betweenness": betweenness,
         "utilization": {e.id: utilization[e.id] for e in network.edges},
         "sensor_coverage": sensor_coverage(network),
     }

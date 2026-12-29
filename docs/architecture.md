@@ -43,8 +43,8 @@ The Caspian crude corridor as a capacitated directed graph.
 - `min_cut_edges()` — the minimum s-t cut, recovered as the edges leaving the
   source-reachable set of the final residual graph. Its capacity equals the
   max flow (the max-flow/min-cut theorem, asserted in the tests).
-- `edge_betweenness()` — Brandes edge-betweenness centrality: the topological
-  (rather than capacity) view of structural importance.
+- `edge_betweenness()` computes Brandes centrality on the undirected topology
+  and reports it under each declared edge ID. Reciprocal edges share a score.
 - `flow_criticality()` / `edge_utilization()` — which segments carry the flow,
   and at what fraction of their rating.
 - `analyze_choke_points()` — the combined report. A *choke point* is a
@@ -79,7 +79,9 @@ The Caspian crude corridor as a capacitated directed graph.
   search space, so the routed path is provably no worse.
 - `triangulate_bearings()` — least-squares intersection of two passive
   bearings to localise an emitter.
-- `scenario_fingerprint()` — a stable hash of the sensor mosaic and grid.
+- `scenario_fingerprint()` encodes the grid, endpoints and sorted sensor records
+  for provenance hashing. Records include absorption and directivity, so
+  fingerprints with sensors differ from those produced by earlier versions.
 
 ### `hostage_psychology.py` — Stockholm-syndrome dynamics
 
@@ -289,7 +291,10 @@ scenario's configured onset threshold. No timestamps are drawn.
 
 ## Scripts
 
-Thin orchestrators only. Each inserts `src/` on `sys.path`, loads the provider
+The documentation tool `build_api_docs.py` reads package filenames without
+importing the package and regenerates or checks the API index.
+
+Each phase or artifact script inserts `src/` on `sys.path`, loads the provider
 (or calls the figure/token generator), and prints canonical output:
 `brief.py`, `recon.py`, `plan.py`, `execute.py`, `debrief.py`,
 `generate_figures.py`, `z_generate_manuscript_variables.py`. `execute.py`
