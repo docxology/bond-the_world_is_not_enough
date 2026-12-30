@@ -35,7 +35,7 @@ is the same run this manuscript reports.
 
 ![The ELEKTRA Caspian trunk as a capacitated flow network; the single
 principal choke point ({{RESULT_TOP_CHOKE_POINT}}) is highlighted by its
-full-capacity utilization.](../output/figures/pipeline_network.png){#fig:pipeline_network}
+full-capacity utilization.](../../output/figures/pipeline_network.png){#fig:pipeline_network}
 
 The Edmonds–Karp solution sends a maximum flow of **{{RESULT_MAX_FLOW}}
 kbbl/day** through the corridor; the minimum cut — the segment set smallest in
@@ -72,7 +72,7 @@ barrel must pass.
 ![The passive-sonar detection-probability field over the
 {{CONFIG_SUB_GRID}}$\times${{CONFIG_SUB_GRID}} km$^2$ patrol box, with the
 naive line-of-sight route (dashed) and the least-risk Dijkstra route
-(solid).](../output/figures/submarine_detection.png){#fig:submarine_detection}
+(solid).](../../output/figures/submarine_detection.png){#fig:submarine_detection}
 
 With {{CONFIG_SUB_SENSORS}} listening sensors, the ship's radiated noise yields
 a spatially varying detection field (Figure @fig:submarine_detection). A
@@ -87,7 +87,7 @@ in the acoustic shadow of the field rather than crossing the loudest corridor.
 ## 3.3 Hostage-psychology influence
 
 ![The hostage-psychology ODE time series: fear, gratitude, identification,
-and the composite syndrome index.](../output/figures/hostage_dynamics.png){#fig:hostage_dynamics}
+and the composite syndrome index.](../../output/figures/hostage_dynamics.png){#fig:hostage_dynamics}
 
 Integrating the four-state model over {{CONFIG_HOSTAGE_DAYS}} days
 (Figure @fig:hostage_dynamics) reproduces the qualitative trajectory reported
@@ -136,7 +136,7 @@ changes the captor's bottom line, not just the mood in the room.
 ## 3.6 Sensor fusion: tracking the hijacked hull
 
 ![The Kalman-filter track (green) of the hijacked submarine against the noisy
-position fixes (gray) and the true constant-velocity trajectory (black).](../output/figures/sensor_fusion_track.png){#fig:sensor_fusion_track}
+position fixes (gray) and the true constant-velocity trajectory (black).](../../output/figures/sensor_fusion_track.png){#fig:sensor_fusion_track}
 
 Fusing {{CONFIG_FUSION_STEPS}} noisy position fixes (measurement std
 {{CONFIG_FUSION_MEASUREMENT_NOISE}}) with the constant-velocity Kalman filter

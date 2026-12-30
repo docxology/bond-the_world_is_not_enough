@@ -7,7 +7,7 @@
 paper:
   title: "The World Is Not Enough: ELEKTRA — Special-Agent Mission Software"
   subtitle: "Six Deterministic Pillars — Oil-Pipeline Choke-Point Security, Cascading-Blackout Energy Infrastructure, Nuclear-Submarine Evasion and Kalman Tracking, Hostage-Psychology Influence, and Bargaining Under Syndrome-Driven Patience"
-  version: "0.1.0"
+  version: "2026.12.30"
   date: "2026-08-04"
 
 authors:
@@ -18,6 +18,8 @@ authors:
     corresponding: true
 
 publication:
+  release_status: "unreleased"
+  intended_version: "2026.12.30"
   journal: "BOND Mission Software Series"
   year: "2026"
 

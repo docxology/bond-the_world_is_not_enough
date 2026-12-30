@@ -9,7 +9,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "the_world_is_not_enough"
-version = "0.1.0"
+version = "2026.12.30"
 license = {text = "MIT"}
 description = "ELEKTRA — Special-Agent Mission Software: oil-pipeline choke-point security, submarine evasion/detection, and hostage-psychology influence modeling"
 authors = [
@@ -23,6 +23,9 @@ dependencies = [
     "bond-api>=0.1.0",
     "bond-utilities>=0.1.0",
 ]
+
+[project.urls]
+Repository = "https://github.com/docxology/bond-the_world_is_not_enough"
 
 [project.optional-dependencies]
 dev = [
