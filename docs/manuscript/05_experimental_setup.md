@@ -1,6 +1,6 @@
 # Experimental Setup
 
-Every `{{CONFIG_*}}` token below carries a **Source** column, because the two
+Every token with the `CONFIG_` prefix below carries a **Source** column, because the two
 kinds are not interchangeable. `config.yaml` marks a value *typed by the
 author* in `manuscript/config.yaml`: editing it and re-running
 `scripts/z_generate_manuscript_variables.py` re-derives the affected results in

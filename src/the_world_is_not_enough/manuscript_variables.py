@@ -152,7 +152,7 @@ DERIVED_DATASET_TOKENS: frozenset[str] = frozenset(
 
 MISSION_CODENAME = "ELEKTRA"
 MISSION_FILM = "The World Is Not Enough (1999)"
-PACKAGE_VERSION = "0.1.0"
+PACKAGE_VERSION = "2026.12.30"
 
 _TOKEN_RE = re.compile(r"\{\{[A-Z0-9_]+\}\}")
 

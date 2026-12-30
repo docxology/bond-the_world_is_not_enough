@@ -69,7 +69,7 @@ __all__ = [
 FILM = "the_world_is_not_enough"
 CODENAME = "ELEKTRA"
 SEED = 1999  # the film's release year — the deterministic mission seed
-PACKAGE_VERSION = "0.1.0"
+PACKAGE_VERSION = "2026.12.30"
 
 # --- Fixed, deterministic mission inputs ------------------------------
 # The *datasets* are fixed module constants (they are derived, not typed in

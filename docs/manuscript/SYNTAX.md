@@ -22,7 +22,7 @@ completeness.
 Refer to figures with pandoc-crossref labels, never hardcoded numbers:
 
 ```markdown
-![Caption text](../output/figures/pipeline_network.png){#fig:pipeline_network}
+![Caption text](../../output/figures/pipeline_network.png){#fig:pipeline_network}
 ```
 
 Then cite in prose as `@fig:pipeline_network` (narrative) or

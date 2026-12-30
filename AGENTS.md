@@ -119,3 +119,8 @@ from a real run, never hand-edited.
 - `docs/_generated/COUNTS.md` — measured counts
 - `docs/manuscript/config.yaml` — the deterministic experiment block
 - `TODO.md` — remaining work
+
+## Repository safeguards
+
+Never commit secrets, force-push branches, move tags, bypass failing gates
+or hand-edit generated artifacts. Regenerate outputs with the documented scripts.

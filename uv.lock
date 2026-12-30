@@ -985,7 +985,7 @@ wheels = [
 
 [[package]]
 name = "the-world-is-not-enough"
-version = "0.1.0"
+version = "2026.12.30"
 source = { editable = "." }
 dependencies = [
     { name = "bond-api" },

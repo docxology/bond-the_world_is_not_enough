@@ -22,7 +22,9 @@ max-flow/min-cut theorem [@ford_fulkerson], the value of the maximum flow
 equals the capacity of the minimum $s$-$t$ cut — the segment set whose removal
 minimizes deliverable throughput. We recover that cut as the edges leaving the
 source-reachable set of the final residual network:
-$$v(f^*) = c(\delta(S^*)) = \min_{\text{cuts}} c(\delta(S)).$$
+$$
+v(f^*) = c(\delta(S^*)) = \min_{\text{cuts}} c(\delta(S)).
+$$
 
 **Choke points.** A segment is a *choke point* when it is load-bearing and
 running at or above {{CONFIG_CHOKE_UTILIZATION}}% of its rated capacity
@@ -46,12 +48,16 @@ total capacity under active sensors.
 
 **Passive sonar equation.** A listening sensor at range $r$ metres receives the
 target's radiated noise with a signal-to-noise ratio (dB)
-$$\mathrm{SNR} = SL - TL(r) - NL + DI, \quad TL(r)=20\log_{10}(r_{\mathrm{km}}) + \alpha\, r_{\mathrm{km}},$$
+$$
+\mathrm{SNR} = SL - TL(r) - NL + DI, \quad TL(r)=20\log_{10}(r_{\mathrm{km}}) + \alpha\, r_{\mathrm{km}},
+$$
 with $SL$ the target source level, $NL$ ambient/self noise, $DI$ array
 directivity, and $\alpha$ the absorption coefficient (dB/km) [@urick]. The
 operator's detection probability follows the standard performance curve
-$$P_d = \Phi\!\left(\frac{\mathrm{SNR} - DT}{\sigma}\right),\quad
-\Phi(x)=\tfrac{1}{2}\bigl(1+\operatorname{erf}(x/\sqrt2)\bigr),$$
+$$
+P_d = \Phi\!\left(\frac{\mathrm{SNR} - DT}{\sigma}\right),\quad
+\Phi(x)=\tfrac{1}{2}\bigl(1+\operatorname{erf}(x/\sqrt2)\bigr),
+$$
 where $DT$ is the detection threshold and $\sigma$ the operator variability.
 
 **Risk field.** Combining ${{CONFIG_SUB_SENSORS}}$ sensors by the independent
@@ -73,12 +79,14 @@ The influence model is a deterministic system of four bounded states — fear
 $F$, gratitude $G$, identification $I$, and a time-varying threat input
 $T(t)$ — each a fraction of 1:
 
-$$\begin{aligned}
+$$
+\begin{aligned}
 \dot F &= -aF + b\,T(1-F),\\
 \dot G &= c\,K(t)(1-G) - d\,G,\\
 \dot I &= e\,G(1-I) - f\,F\,I,\\
 T(t) &= T_\text{floor} + T_0 e^{-\lambda t},
-\end{aligned}$$
+\end{aligned}
+$$
 
 where $K(t)$ is a Gaussian-smoothed kindness-impulse train (the classic "small
 kindness" condition [@namnyak]) and the saturating $(1-\cdot)$ terms keep every
@@ -143,8 +151,13 @@ The stolen *King William* is tracked through the patrol box from {{CONFIG_FUSION
 noisy position fixes (fused contacts, measurement std
 {{CONFIG_FUSION_MEASUREMENT_NOISE}}). A constant-velocity linear Kalman filter
 [@kalman] alternates **predict** and **update** steps:
-$$\hat{x}_{k|k-1} = F\hat{x}_{k-1},\quad P_{k|k-1} = FP_{k-1}F^T+Q,$$
-$$K = P H^T (H P H^T + R)^{-1},\quad \hat{x}_k = \hat{x}_{k|k-1} + K(z_k - H\hat{x}_{k|k-1}).$$
+$$
+\hat{x}_{k|k-1} = F\hat{x}_{k-1},\quad P_{k|k-1} = FP_{k-1}F^T+Q,
+$$
+
+$$
+K = P H^T (H P H^T + R)^{-1},\quad \hat{x}_k = \hat{x}_{k|k-1} + K(z_k - H\hat{x}_{k|k-1}).
+$$
 Measurement noise is drawn from a fixed-seed generator, so the track is
 byte-reproducible. The filter's position RMSE is compared against the
 raw-measurement RMSE to quantify the gain of fusion. (Bearing-only tracking

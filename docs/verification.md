@@ -13,7 +13,7 @@ python -m pytest -q
 | API module index | `python scripts/build_api_docs.py --check` |
 | Manuscript sources | files listed in `docs/manuscript/config.yaml` exist, are non-empty, and contain no unresolved placeholders |
 | Documentation | `docs/` pages and local links resolve |
-| Versioning | version `0.1.0` is consistent across metadata files |
+| Versioning | version `2026.12.30` is consistent across metadata files |
 
 ## Expected results
 

@@ -10,3 +10,8 @@ Small declarative data overlays.
 The heavier mission datasets (pipeline topology, sensor positions) live as
 constants in the domain modules (`src/`) by design — close to the code that
 consumes them and deterministic.
+
+The full [experiment plan](experiment_plan.yaml) and [domain profile](domain_profile.yaml)
+retain the declared scenarios, gates, metrics and artifact names. The root
+overlays present the same review contract to Template. The software check
+uses the existing coverage floor. It does not score the simulated mission.
